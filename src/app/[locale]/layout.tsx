@@ -23,13 +23,37 @@ const beVietnamPro = Be_Vietnam_Pro({
   display: 'swap',
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://bungoshop.io.vn';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: 'BUNGOSHOP — Editorial Streetwear Archive',
     template: '%s | BUNGOSHOP',
   },
   description:
     'Flagship Editorial Streetwear e-commerce platform — sneakers, heavyweight apparel, bags & accessories.',
+  openGraph: {
+    type: 'website',
+    siteName: 'BUNGOSHOP',
+    title: 'BUNGOSHOP — Editorial Streetwear Archive',
+    description:
+      'Curated iconic sneakers, heavyweight boxy tees, and everyday street essentials.',
+    locale: 'vi_VN',
+    alternateLocale: ['en_US'],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'BUNGOSHOP — Editorial Streetwear Archive',
+    description:
+      'Curated iconic sneakers, heavyweight boxy tees, and everyday street essentials.',
+  },
+  alternates: {
+    languages: {
+      vi: '/vi',
+      en: '/en',
+    },
+  },
 };
 
 export function generateStaticParams() {
