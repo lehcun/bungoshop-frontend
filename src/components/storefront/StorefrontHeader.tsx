@@ -3,6 +3,8 @@
 import {
   ArrowUpRight,
   ChevronDown,
+  Heart,
+  LogOut,
   Menu,
   Search,
   ShoppingBag,
@@ -11,11 +13,14 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 import { Drawer } from '@/components/ui/Drawer';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
+import { useMyFavourites } from '@/hook/useAccount';
+import { useLogoutMutation, useMe } from '@/hook/useAuth';
 import { useBrands, useCategories } from '@/hook/useCatalog';
 import { useUnifiedCart } from '@/hook/useUnifiedCart';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { useCartDrawerStore } from '@/store/useCartDrawerStore';
 import { useSearchModalStore } from '@/store/useSearchModalStore';
 
@@ -24,14 +29,28 @@ const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const;
 export function StorefrontHeader() {
   const tNav = useTranslations('nav');
   const tCommon = useTranslations('common');
+  const tAuth = useTranslations('auth');
+  const tAccount = useTranslations('account');
+  const router = useRouter();
   const [megaOpen, setMegaOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const openCart = useCartDrawerStore((s) => s.open);
   const openSearch = useSearchModalStore((s) => s.open);
   const { totalItems } = useUnifiedCart();
+  const { data: user } = useMe();
+  const { data: favourites = [] } = useMyFavourites();
+  const logoutMutation = useLogoutMutation();
   const { data: categories = [] } = useCategories();
   const { data: brands = [] } = useBrands();
+
+  const handleLogout = async () => {
+    await logoutMutation.mutateAsync();
+    setUserMenuOpen(false);
+    toast.success(tAuth('logoutSuccess'));
+    router.push('/');
+  };
 
   return (
     <>
@@ -111,12 +130,86 @@ export function StorefrontHeader() {
             <LanguageSwitcher className="hidden sm:inline-flex" />
 
             <Link
-              href="/login"
-              aria-label={tNav('account')}
-              className="flex h-9 w-9 items-center justify-center rounded-xs border border-transparent text-ink transition-colors hover:border-hairline hover:bg-surface"
+              href="/favourite"
+              aria-label={tNav('wishlist')}
+              className="relative flex h-9 w-9 items-center justify-center rounded-xs border border-transparent text-ink transition-colors hover:border-hairline hover:bg-surface"
             >
-              <User className="h-4 w-4" />
+              <Heart className="h-4 w-4" />
+              {favourites.length > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-pill bg-accent px-1 text-[9px] font-bold text-accent-foreground">
+                  {favourites.length}
+                </span>
+              )}
             </Link>
+
+            {user ? (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setUserMenuOpen((o) => !o)}
+                  aria-label={tNav('account')}
+                  className="inline-flex h-9 items-center gap-2 rounded-xs border border-hairline bg-surface px-2.5 text-xs font-semibold text-ink transition-colors hover:border-ink"
+                >
+                  <User className="h-3.5 w-3.5" />
+                  <span className="hidden max-w-[96px] truncate md:inline">
+                    {user.name}
+                  </span>
+                </button>
+                {userMenuOpen && (
+                  <div
+                    onMouseLeave={() => setUserMenuOpen(false)}
+                    className="absolute right-0 top-11 z-50 w-48 rounded-xs border border-hairline bg-surface py-1.5 shadow-sm"
+                  >
+                    <Link
+                      href="/user/profile"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="block px-4 py-2 text-xs font-medium text-ink hover:bg-surface-subtle"
+                    >
+                      {tAccount('profile')}
+                    </Link>
+                    <Link
+                      href="/user/order"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="block px-4 py-2 text-xs font-medium text-ink hover:bg-surface-subtle"
+                    >
+                      {tAccount('orders')}
+                    </Link>
+                    <Link
+                      href="/user/address"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="block px-4 py-2 text-xs font-medium text-ink hover:bg-surface-subtle"
+                    >
+                      {tAccount('addresses')}
+                    </Link>
+                    {user.role === 'ADMIN' && (
+                      <Link
+                        href="/dashboard"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="block border-t border-hairline px-4 py-2 text-xs font-semibold text-accent hover:bg-surface-subtle"
+                      >
+                        {tNav('admin')}
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="flex w-full items-center gap-2 border-t border-hairline px-4 py-2 text-left text-xs font-medium text-danger hover:bg-surface-subtle"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      {tAuth('logout')}
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                aria-label={tNav('account')}
+                className="flex h-9 w-9 items-center justify-center rounded-xs border border-transparent text-ink transition-colors hover:border-hairline hover:bg-surface"
+              >
+                <User className="h-4 w-4" />
+              </Link>
+            )}
 
             <button
               type="button"

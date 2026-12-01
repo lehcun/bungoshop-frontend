@@ -1,12 +1,15 @@
 'use client';
 
+import { Heart } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
 import { Badge } from '@/components/ui/Badge';
 import { Price } from '@/components/ui/Price';
+import { useMyFavourites, useToggleFavourite } from '@/hook/useAccount';
+import { useMe } from '@/hook/useAuth';
 import { useUnifiedCart } from '@/hook/useUnifiedCart';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import type { Product, ProductVariant } from '@/models/catalog';
 
 export interface ProductCardProps {
@@ -15,7 +18,30 @@ export interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const tShop = useTranslations('shop');
+  const tAccount = useTranslations('account');
+  const router = useRouter();
   const { addItem } = useUnifiedCart();
+  const { data: user } = useMe();
+  const { data: favourites = [] } = useMyFavourites();
+  const toggleFavourite = useToggleFavourite();
+
+  const existingFav = favourites.find((f) => f.productId === product.id);
+
+  const handleToggleWishlist = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    const res = await toggleFavourite.mutateAsync({
+      productId: product.id,
+      existingFavouriteId: existingFav?.id,
+    });
+    toast.success(
+      res.removed ? tAccount('wishlistRemoved') : tAccount('wishlistAdded'),
+    );
+  };
 
   const primaryImage = product.images[0]?.url;
   const secondaryImage = product.images[1]?.url;
@@ -119,6 +145,20 @@ export function ProductCard({ product }: ProductCardProps) {
             <Badge variant="hot">-{discountPercent}%</Badge>
           )}
         </div>
+
+        {/* Top-right Wishlist Heart */}
+        <button
+          type="button"
+          onClick={handleToggleWishlist}
+          aria-label="Toggle wishlist"
+          className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-xs border border-hairline bg-surface/90 text-ink backdrop-blur-sm transition-colors hover:border-ink"
+        >
+          <Heart
+            className={`h-3.5 w-3.5 ${
+              existingFav ? 'fill-accent text-accent' : 'text-ink'
+            }`}
+          />
+        </button>
 
         {/* Bottom Quick-Add Size Bar (Desktop Hover) */}
         {sizeVariants.length > 0 && (
