@@ -1,100 +1,70 @@
 'use client';
 
-import Link from 'next/link';
-import { ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
+import * as React from 'react';
 import { cn } from '@/lib/utils';
 
-interface ButtonProps {
-  variant?:
-    | 'primary'
-    | 'secondary'
-    | 'outline'
-    | 'ghost'
-    | 'danger'
-    | 'link'
-    | 'custom';
+export interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'accent' | 'outline' | 'ghost' | 'danger';
   size?: 'sm' | 'md' | 'lg';
-  iconLeft?: ReactNode;
-  iconRight?: ReactNode;
   loading?: boolean;
-  disabled?: boolean;
-  href?: string;
-  className?: string;
-  children: ReactNode;
-  onClick?: () => void;
-  type?: 'button' | 'submit' | 'reset';
+  fullWidth?: boolean;
 }
 
-export default function Button({
-  variant = 'primary',
-  size = 'md',
-  iconLeft,
-  iconRight,
-  loading = false,
-  disabled = false,
-  href,
-  className,
-  children,
-  onClick,
-  type = 'button',
-}: ButtonProps) {
-  const baseStyles =
-    'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2';
+const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
+  primary:
+    'bg-ink text-canvas border border-ink hover:bg-ink-secondary active:scale-[0.99]',
+  accent:
+    'bg-accent text-accent-foreground border border-accent hover:bg-accent-hover active:scale-[0.99]',
+  outline:
+    'bg-transparent text-ink border border-ink hover:bg-ink hover:text-canvas',
+  ghost:
+    'bg-transparent text-ink border border-transparent hover:bg-surface-subtle',
+  danger:
+    'bg-danger text-white border border-danger hover:opacity-90 active:scale-[0.99]',
+};
 
-  const variants = {
-    primary:
-      'bg-shop_dark_blue text-white hover:bg-shop_blue_hover focus:ring-blue-500 disabled:bg-blue-200',
-    secondary:
-      'bg-gray-100 text-gray-800 hover:bg-gray-200 focus:ring-gray-400 disabled:bg-gray-100',
-    outline:
-      'border border-blue-500 text-shop_dark_blue hover:bg-blue-50 focus:ring-blue-400 disabled:border-gray-300 disabled:text-gray-400',
-    ghost:
-      'text-gray-700 hover:bg-gray-100 focus:ring-gray-300 disabled:text-gray-400',
-    danger:
-      'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500 disabled:bg-red-300',
-    link: 'text-shop_dark_blue underline-offset-4 hover:underline focus:ring-0 px-0',
-    custom: '',
-  };
+const sizeClasses: Record<NonNullable<ButtonProps['size']>, string> = {
+  sm: 'h-9 px-3.5 text-xs tracking-[0.08em]',
+  md: 'h-11 px-5 text-xs tracking-[0.1em]',
+  lg: 'h-13 px-7 text-sm tracking-[0.1em]',
+};
 
-  const sizes = {
-    sm: 'px-3 py-1.5 text-sm',
-    md: 'px-5 py-2.5 text-base',
-    lg: 'px-6 py-3 text-lg',
-  };
-
-  const content = (
-    <>
-      {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-      {!loading && iconLeft && <span className="text-lg">{iconLeft}</span>}
-      <span>{children}</span>
-      {!loading && iconRight && <span className="text-lg">{iconRight}</span>}
-    </>
-  );
-
-  const classes = cn(baseStyles, variants[variant], sizes[size], className);
-
-  // Nếu có href → dùng Link (Next.js)
-  if (href) {
+export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  (
+    {
+      className,
+      variant = 'primary',
+      size = 'md',
+      loading = false,
+      fullWidth = false,
+      disabled,
+      children,
+      ...props
+    },
+    ref,
+  ) => {
     return (
-      <Link
-        href={href}
-        className={cn(classes, disabled && 'pointer-events-none opacity-60')}
+      <button
+        ref={ref}
+        disabled={disabled || loading}
+        className={cn(
+          'inline-flex items-center justify-center gap-2 rounded-xs font-semibold uppercase transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:pointer-events-none disabled:opacity-45',
+          variantClasses[variant],
+          sizeClasses[size],
+          fullWidth && 'w-full',
+          className,
+        )}
+        {...props}
       >
-        {content}
-      </Link>
+        {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+        {children}
+      </button>
     );
-  }
+  },
+);
 
-  // Ngược lại → là nút thường
-  return (
-    <button
-      type={type}
-      disabled={disabled || loading}
-      onClick={onClick}
-      className={classes}
-    >
-      {content}
-    </button>
-  );
-}
+Button.displayName = 'Button';
+
+export default Button;

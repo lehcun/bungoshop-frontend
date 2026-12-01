@@ -1,0 +1,104 @@
+{
+  "common": {
+    "brand": "BUNGOSHOP",
+    "tagline": "Editorial Streetwear Archive",
+    "loading": "Loading...",
+    "retry": "Retry",
+    "close": "Close",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "viewAll": "View all",
+    "searchPlaceholder": "Search sneakers, apparel, brands...",
+    "emptyTitle": "Nothing here yet",
+    "emptyDescription": "Try adjusting your filters or check back soon.",
+    "switchLanguage": "Switch language"
+  },
+  "nav": {
+    "drops": "New Drops",
+    "shop": "Shop",
+    "brands": "Brands",
+    "lookbook": "Lookbook",
+    "wishlist": "Wishlist",
+    "account": "Account",
+    "cart": "Cart",
+    "admin": "Admin"
+  },
+  "home": {
+    "eyebrow": "DROP 01 / ARCHIVE 2026",
+    "heroTitle": "EDITORIAL STREETWEAR FOR THE MODERN STREET",
+    "heroSubtitle": "BungoShop 2.0 foundation is live — Editorial Streetwear design tokens, VI/EN localization, and a 1-line swappable brand accent.",
+    "ctaPrimary": "Explore New Drops",
+    "ctaSecondary": "Browse Shop",
+    "foundationBadge": "PHASE 1 FOUNDATION READY"
+  },
+  "shop": {
+    "title": "Shop",
+    "subtitle": "Curated footwear, heavyweight apparel, and street essentials.",
+    "filters": "Filters",
+    "sort": "Sort",
+    "clearFilters": "Clear filters",
+    "quickAdd": "Quick Add"
+  },
+  "product": {
+    "addToCart": "Add to Cart",
+    "buyNow": "Buy Now",
+    "sizeGuide": "Size Guide",
+    "inStock": "In Stock",
+    "lowStock": "Low Stock",
+    "outOfStock": "Out of Stock",
+    "reviews": "Reviews",
+    "related": "Related Products",
+    "recentlyViewed": "Recently Viewed"
+  },
+  "cart": {
+    "title": "Shopping Bag",
+    "emptyTitle": "Your bag is empty",
+    "emptyDescription": "Explore our latest streetwear drops and add your favorites.",
+    "exploreCta": "Explore Drops",
+    "subtotal": "Subtotal",
+    "checkout": "Checkout",
+    "viewFullCart": "View Full Bag",
+    "freeShippingProgress": "Add {amount} more for complimentary shipping",
+    "freeShippingUnlocked": "Complimentary shipping unlocked!"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "shippingAddress": "Shipping Address",
+    "promotionCode": "Promo Code",
+    "apply": "Apply",
+    "paymentMethod": "Payment Method",
+    "placeOrder": "Place Order"
+  },
+  "auth": {
+    "login": "Sign In",
+    "signup": "Create Account",
+    "logout": "Sign Out",
+    "forgotPassword": "Forgot Password",
+    "adminLogin": "Admin Sign In"
+  },
+  "account": {
+    "profile": "Profile",
+    "orders": "My Orders",
+    "addresses": "Address Book",
+    "favourite": "Wishlist"
+  },
+  "admin": {
+    "dashboard": "Overview",
+    "products": "Products",
+    "orders": "Orders",
+    "promotions": "Promotions",
+    "users": "Customers",
+    "reviews": "Reviews"
+  },
+  "errors": {
+    "OUT_OF_STOCK": "This item is out of stock or exceeds available inventory.",
+    "INVALID_PROMOTION": "Promotion code is invalid or expired.",
+    "UNAUTHORIZED": "Please sign in to continue.",
+    "FORBIDDEN": "You do not have permission to perform this action.",
+    "NOT_FOUND": "The requested resource was not found.",
+    "VALIDATION_ERROR": "Please check your input and try again.",
+    "INTERNAL_SERVER_ERROR": "Something went wrong. Please try again later."
+  }
+}

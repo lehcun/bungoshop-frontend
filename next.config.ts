@@ -1,32 +1,35 @@
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
+
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const nextConfig: NextConfig = {
-  /* config options here */
   images: {
-    domains: ['example.com', 'res.cloudinary.com'], // cho phép load ảnh từ Cloudinary
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: '**', // Cho phép tất cả domains (cẩn thận với security)
+        hostname: 'res.cloudinary.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
       },
     ],
-    // Định dạng ưu tiên
-    formats: ['image/avif', 'image/webp'], // Tối ưu với AVIF/WebP
-    // Breakpoints cho responsive
+    formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    // Cache tối thiểu
-    minimumCacheTTL: 60, // Cache 60 giây
+    minimumCacheTTL: 60,
   },
 
   async rewrites() {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
     return [
       {
-        source: '/api/:path*',
-        destination: `${process.env.NEXT_PUBLIC_API_URL}/api/:path*`, // proxy tới NestJS
+        source: '/api/v1/:path*',
+        destination: `${apiBase}/api/v1/:path*`,
       },
     ];
   },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

@@ -1,78 +1,87 @@
 import { JWTPayload, jwtVerify } from 'jose';
+import createMiddleware from 'next-intl/middleware';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { routing, type Locale } from './i18n/routing';
 
-// Danh sách route cần bảo vệ
-const adminPaths = ['/dashboard'];
-const buyerPaths = ['/cart', '/favourite', '/user'];
+const handleI18nRouting = createMiddleware(routing);
 
-interface CustomJWTPayload extends JWTPayload {
+const ADMIN_PATHS = ['/dashboard'];
+const AUTH_REQUIRED_PATHS = ['/checkout', '/user', '/favourite'];
+
+interface AuthJwtPayload extends JWTPayload {
   role?: string;
-  // Thêm các trường khác như id, email, ...
+  sub?: string;
 }
+
+function extractLocaleAndPath(pathname: string): {
+  locale: Locale;
+  canonicalPath: string;
+} {
+  const segments = pathname.split('/').filter(Boolean);
+  const first = segments[0];
+  if (first === 'vi' || first === 'en') {
+    const rest = '/' + segments.slice(1).join('/');
+    return { locale: first, canonicalPath: rest === '/' ? '/' : rest };
+  }
+  return { locale: routing.defaultLocale, canonicalPath: pathname };
+}
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const token = req.cookies.get('access_token')?.value; // Lấy token từ cookie
-  const SECRET_KEY = process.env.SECRET_KEY;
 
-  //Kiểm tra biến môi trường
-  if (!SECRET_KEY) {
-    console.error(
-      'CRITICAL: Thiếu biến môi trường SECRET_KEY trong middleware'
-    );
-    return NextResponse.next(); // Tránh crash toàn bộ web, để backend tự lo khâu Auth
+  // Let next-intl resolve / redirect locale prefix first
+  const i18nResponse = handleI18nRouting(req);
+  if (i18nResponse.headers.get('location')) {
+    return i18nResponse;
   }
 
-  let verifiedRole: string | undefined;
+  const { locale, canonicalPath } = extractLocaleAndPath(pathname);
 
-  //Xác thực nếu có tokens
-  if (token) {
-    try {
-      const secret = new TextEncoder().encode(SECRET_KEY);
-      const { payload } = await jwtVerify(token, secret);
-      const decodedPayload = payload as CustomJWTPayload;
-      verifiedRole = decodedPayload.role;
-    } catch (error) {
-      // Bắt lỗi Token hết hạn (JWTExpired) hoặc không hợp lệ
-      console.error(
-        'Xác minh JWT thất bại (Token hết hạn/không hợp lệ):',
-        error
-      );
+  const isAdminRoute = ADMIN_PATHS.some((p) => canonicalPath.startsWith(p));
+  const isProtectedBuyerRoute = AUTH_REQUIRED_PATHS.some((p) =>
+    canonicalPath.startsWith(p),
+  );
 
-      // FIX LỖI XÓA COOKIE: Chỉ tạo 1 response duy nhất
-      const redirectPath = adminPaths.some((p) => pathname.startsWith(p))
-        ? '/admin/login'
-        : '/buyer/login';
+  // Public routes (including /cart for Guest Cart) pass straight through
+  if (!isAdminRoute && !isProtectedBuyerRoute) {
+    return i18nResponse;
+  }
 
-      const response = NextResponse.redirect(new URL(redirectPath, req.url));
-      response.cookies.delete('access_token'); // Xóa sạch token cũ
+  const token = req.cookies.get('access_token')?.value;
+  const secretKey = process.env.SECRET_KEY;
 
-      return response;
+  if (!token) {
+    const target = isAdminRoute
+      ? `/${locale}/admin/login`
+      : `/${locale}/login?redirect=${encodeURIComponent(pathname)}`;
+    return NextResponse.redirect(new URL(target, req.url));
+  }
+
+  if (!secretKey) {
+    return i18nResponse;
+  }
+
+  try {
+    const secret = new TextEncoder().encode(secretKey);
+    const { payload } = await jwtVerify(token, secret);
+    const decoded = payload as AuthJwtPayload;
+
+    if (isAdminRoute && decoded.role !== 'ADMIN') {
+      return NextResponse.redirect(new URL(`/${locale}/admin/login`, req.url));
     }
-  }
 
-  // ADMIN PATH
-  if (adminPaths.some((path) => pathname.startsWith(path))) {
-    if (!token || verifiedRole !== 'ADMIN') {
-      const url = req.nextUrl.clone();
-      url.pathname = '/admin/login';
-      return NextResponse.redirect(url);
-    }
+    return i18nResponse;
+  } catch {
+    const target = isAdminRoute
+      ? `/${locale}/admin/login`
+      : `/${locale}/login?redirect=${encodeURIComponent(pathname)}`;
+    const response = NextResponse.redirect(new URL(target, req.url));
+    response.cookies.delete('access_token');
+    return response;
   }
-
-  // BUYER PATH
-  if (buyerPaths.some((path) => pathname.startsWith(path))) {
-    // Với buyer, chỉ cần có token hợp lệ (đã được verify ở trên) là vào được
-    if (!token) {
-      return NextResponse.redirect(new URL('/buyer/login', req.url));
-    }
-  }
-
-  // PUBLIC PATH (Các route không nằm trong matcher sẽ tự động pass qua đây)
-  return NextResponse.next();
 }
 
-// Áp dụng middleware
 export const config = {
-  matcher: ['/dashboard/:path*', '/cart', '/favourite', '/user/:path*'],
+  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'],
 };
