@@ -79,3 +79,20 @@
 .animate-editorial-shimmer {
   animation: editorial-shimmer 1.6s infinite ease-in-out;
 }
+
+@keyframes editorial-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-editorial-marquee {
+  animation: editorial-marquee 24s linear infinite;
+}
+
+.animate-editorial-marquee:hover {
+  animation-play-state: paused;
+}
